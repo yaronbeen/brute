@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Constellation CLI - Command line interface
+ * Brute CLI - Command line interface
  */
 
-import { createConstellation, type TaskInput } from "../constellation.js";
+import { createBrute, type TaskInput } from "../brute.js";
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -42,25 +42,25 @@ async function runCommand(args: string[]): Promise<void> {
   const projectPath = args[0] ?? process.cwd();
   const maxWorkers = parseInt(args[1] ?? "2", 10);
 
-  console.log("🌌 Starting Constellation...");
+  console.log("🌌 Starting Brute...");
   console.log(`   Project: ${projectPath}`);
   console.log(`   Workers: ${maxWorkers}`);
 
-  const constellation = createConstellation({
+  const brute = createBrute({
     projectPath,
     maxWorkers,
-    storagePath: `${projectPath}/.constellation/data.db`,
+    storagePath: `${projectPath}/.brute/data.db`,
   });
 
   // Handle graceful shutdown
   process.on("SIGINT", async () => {
     console.log("\n⏹️  Stopping...");
-    await constellation.stop();
+    await brute.stop();
     process.exit(0);
   });
 
   // Subscribe to events for logging
-  constellation.getEvents().subscribe(["*"], (event) => {
+  brute.getEvents().subscribe(["*"], (event) => {
     const time = new Date(event.timestamp).toISOString().slice(11, 19);
     switch (event.type) {
       case "task.created":
@@ -101,12 +101,12 @@ async function runCommand(args: string[]): Promise<void> {
     }
   });
 
-  await constellation.start();
+  await brute.start();
 
   // Start dashboard
-  const dashboardUrl = await constellation.startDashboard();
+  const dashboardUrl = await brute.startDashboard();
   console.log(`📊 Dashboard: ${dashboardUrl}`);
-  console.log("✨ Constellation running. Press Ctrl+C to stop.\n");
+  console.log("✨ Brute running. Press Ctrl+C to stop.\n");
 
   // Keep process running
   await new Promise(() => {});
@@ -116,18 +116,18 @@ async function planCommand(args: string[]): Promise<void> {
   const goal = args.join(" ");
   if (!goal) {
     console.error("Please provide a goal to plan.");
-    console.error("Usage: constellation plan <goal>");
+    console.error("Usage: brute plan <goal>");
     process.exit(1);
   }
 
   console.log(`🎯 Planning: ${goal}\n`);
 
-  const constellation = createConstellation({
+  const brute = createBrute({
     projectPath: process.cwd(),
   });
 
   try {
-    const plan = await constellation.planGoal(goal);
+    const plan = await brute.planGoal(goal);
 
     console.log("📋 Generated Plan:");
     console.log(`   Goal: ${plan.goal}`);
@@ -155,44 +155,44 @@ async function planCommand(args: string[]): Promise<void> {
     process.exit(1);
   }
 
-  await constellation.stop();
+  await brute.stop();
 }
 
 async function statusCommand(): Promise<void> {
-  // Try to connect to running constellation (future: via socket)
-  console.log("📊 Constellation Status");
-  console.log("   (Status command requires running constellation)");
-  console.log("   Use 'constellation run' to start.");
+  // Try to connect to running brute (future: via socket)
+  console.log("📊 Brute Status");
+  console.log("   (Status command requires running brute)");
+  console.log("   Use 'brute run' to start.");
 }
 
 function showHelp(): void {
   console.log(`
-🌌 Constellation - Agent Orchestration with Observability and Memory
+🌌 Brute - Agent Orchestration with Observability and Memory
 
-Usage: constellation <command> [options]
+Usage: brute <command> [options]
 
 Commands:
-  run [path] [workers]  Start Constellation on a project
+  run [path] [workers]  Start Brute on a project
   plan <goal>           Plan tasks for a goal (without executing)
   status                Show current status
   help                  Show this help message
   version               Show version
 
 Examples:
-  constellation run                    # Run in current directory
-  constellation run ./my-project 4     # Run with 4 workers
-  constellation plan "Add user auth"   # Plan tasks for a feature
+  brute run                    # Run in current directory
+  brute run ./my-project 4     # Run with 4 workers
+  brute plan "Add user auth"   # Plan tasks for a feature
 
 Environment Variables:
   ANTHROPIC_API_KEY     API key for Claude (required)
-  CONSTELLATION_DEBUG   Set to 'true' for verbose logging
+  BRUTE_DEBUG           Set to 'true' for verbose logging
 
-Learn more: https://github.com/your-repo/constellation
+Learn more: https://github.com/your-repo/brute
   `);
 }
 
 function showVersion(): void {
-  console.log("constellation 0.1.0");
+  console.log("brute 0.1.0");
 }
 
 main().catch((error) => {

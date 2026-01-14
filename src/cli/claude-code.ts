@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * Constellation CLI for Claude Code Integration
+ * Brute CLI for Claude Code Integration
  *
- * This CLI allows Claude Code to interact with Constellation as a task
- * orchestration layer. Claude Code executes tasks, Constellation tracks them.
+ * This CLI allows Claude Code to interact with Brute as a task
+ * orchestration layer. Claude Code executes tasks, Brute tracks them.
  */
 
-import { createConstellation } from "../constellation.js";
+import { createBrute } from "../brute.js";
 import * as fs from "fs";
 import * as path from "path";
 
-// State file for persistent constellation instance data
-const STATE_DIR = ".constellation";
+// State file for persistent brute instance data
+const STATE_DIR = ".brute";
 const TASKS_FILE = path.join(STATE_DIR, "tasks.json");
 const MEMORY_FILE = path.join(STATE_DIR, "memory.json");
 const CONFIG_FILE = path.join(STATE_DIR, "config.json");
@@ -127,9 +127,9 @@ const command = args[0];
 
 function printHelp(): void {
   console.log(`
-CONSTELLATION - Task Orchestration for Claude Code
+BRUTE - Task Orchestration for Claude Code
 
-Usage: npx constellation <command> [options]
+Usage: npx brute <command> [options]
 
 TASK COMMANDS:
   tasks                     List all tasks with status
@@ -161,14 +161,14 @@ WORKFLOW COMMANDS:
   plan <goal>               Break down a goal into tasks (requires your help)
   stats                     Show project statistics
   dashboard                 Start the web dashboard
-  init                      Initialize Constellation in current directory
+  init                      Initialize Brute in current directory
 
 EXAMPLES:
-  npx constellation add "Implement login form" --type feature --priority 1
-  npx constellation ready
-  npx constellation claim task-123
-  npx constellation complete task-123 --result "Created LoginForm component"
-  npx constellation memory add "Use React hooks for state" --type decision
+  npx brute add "Implement login form" --type feature --priority 1
+  npx brute ready
+  npx brute claim task-123
+  npx brute complete task-123 --result "Created LoginForm component"
+  npx brute memory add "Use React hooks for state" --type decision
 `);
 }
 
@@ -232,7 +232,7 @@ function listTasks(): void {
   saveTasks(tasks);
 
   if (tasks.length === 0) {
-    console.log("No tasks yet. Use 'constellation add <title>' to create one.");
+    console.log("No tasks yet. Use 'brute add <title>' to create one.");
     return;
   }
 
@@ -302,13 +302,13 @@ function listReady(): void {
       `  Type:  ${task.type || "task"}  Priority: ${task.priority || 3}`,
     );
   }
-  console.log("\nUse 'constellation claim <id>' to start working on a task.\n");
+  console.log("\nUse 'brute claim <id>' to start working on a task.\n");
 }
 
 function addTask(): void {
   const title = args[1];
   if (!title) {
-    console.error("Error: Title required. Usage: constellation add <title>");
+    console.error("Error: Title required. Usage: brute add <title>");
     process.exit(1);
   }
 
@@ -360,7 +360,7 @@ function addTask(): void {
 function claimTask(): void {
   const taskId = args[1];
   if (!taskId) {
-    console.error("Error: Task ID required. Usage: constellation claim <id>");
+    console.error("Error: Task ID required. Usage: brute claim <id>");
     process.exit(1);
   }
 
@@ -404,17 +404,13 @@ function claimTask(): void {
     }
   }
 
-  console.log(
-    "\nWhen done, run: constellation complete " + task.id.slice(0, 12),
-  );
+  console.log("\nWhen done, run: brute complete " + task.id.slice(0, 12));
 }
 
 function completeTask(): void {
   const taskId = args[1];
   if (!taskId) {
-    console.error(
-      "Error: Task ID required. Usage: constellation complete <id>",
-    );
+    console.error("Error: Task ID required. Usage: brute complete <id>");
     process.exit(1);
   }
 
@@ -459,7 +455,7 @@ function completeTask(): void {
 function failTask(): void {
   const taskId = args[1];
   if (!taskId) {
-    console.error("Error: Task ID required. Usage: constellation fail <id>");
+    console.error("Error: Task ID required. Usage: brute fail <id>");
     process.exit(1);
   }
 
@@ -509,7 +505,7 @@ function failTask(): void {
 function showTask(): void {
   const taskId = args[1];
   if (!taskId) {
-    console.error("Error: Task ID required. Usage: constellation show <id>");
+    console.error("Error: Task ID required. Usage: brute show <id>");
     process.exit(1);
   }
 
@@ -550,7 +546,7 @@ function showTask(): void {
 function deleteTask(): void {
   const taskId = args[1];
   if (!taskId) {
-    console.error("Error: Task ID required. Usage: constellation delete <id>");
+    console.error("Error: Task ID required. Usage: brute delete <id>");
     process.exit(1);
   }
 
@@ -585,7 +581,7 @@ function handleMemory(): void {
       break;
     default:
       console.log("Memory commands: list, add, search");
-      console.log("Usage: constellation memory <command>");
+      console.log("Usage: brute memory <command>");
   }
 }
 
@@ -624,9 +620,7 @@ function listMemory(): void {
 function addMemory(): void {
   const content = args[2];
   if (!content) {
-    console.error(
-      "Error: Content required. Usage: constellation memory add <content>",
-    );
+    console.error("Error: Content required. Usage: brute memory add <content>");
     process.exit(1);
   }
 
@@ -670,9 +664,7 @@ function addMemory(): void {
 function searchMemory(): void {
   const query = args[2];
   if (!query) {
-    console.error(
-      "Error: Query required. Usage: constellation memory search <query>",
-    );
+    console.error("Error: Query required. Usage: brute memory search <query>");
     process.exit(1);
   }
 
@@ -713,7 +705,7 @@ function showStats(): void {
     pending: tasks.filter((t) => t.status === "pending").length,
   };
 
-  console.log(`\n CONSTELLATION STATS\n` + "=".repeat(60));
+  console.log(`\n BRUTE STATS\n` + "=".repeat(60));
   console.log(`Project: ${config.projectName}`);
   console.log(`Path:    ${config.projectPath}\n`);
 
@@ -735,26 +727,26 @@ function showStats(): void {
 }
 
 async function startDashboard(): Promise<void> {
-  console.log("Starting Constellation dashboard...");
+  console.log("Starting Brute dashboard...");
 
-  const constellation = createConstellation({
+  const brute = createBrute({
     projectPath: process.cwd(),
     maxWorkers: 0, // No workers - Claude Code is the executor
   });
 
-  // Load existing tasks into constellation
+  // Load existing tasks into brute
   const tasks = loadTasks();
   for (const task of tasks) {
     // We'd need to sync state here
   }
 
-  const url = await constellation.startDashboard();
+  const url = await brute.startDashboard();
   console.log(`\n📊 Dashboard running at: ${url}\n`);
   console.log("Press Ctrl+C to stop.\n");
 
   process.on("SIGINT", async () => {
-    constellation.stopDashboard();
-    await constellation.stop();
+    brute.stopDashboard();
+    await brute.stop();
     process.exit(0);
   });
 
@@ -780,18 +772,18 @@ function initProject(): void {
     saveMemory([]);
   }
 
-  console.log(`✓ Constellation initialized in ${process.cwd()}`);
+  console.log(`✓ Brute initialized in ${process.cwd()}`);
   console.log(`\nNext steps:`);
-  console.log(`  1. Add tasks:    npx constellation add "Your first task"`);
-  console.log(`  2. View tasks:   npx constellation ready`);
-  console.log(`  3. Claim & work: npx constellation claim <task-id>`);
-  console.log(`  4. Complete:     npx constellation complete <task-id>`);
+  console.log(`  1. Add tasks:    npx brute add "Your first task"`);
+  console.log(`  2. View tasks:   npx brute ready`);
+  console.log(`  3. Claim & work: npx brute claim <task-id>`);
+  console.log(`  4. Complete:     npx brute complete <task-id>`);
 }
 
 function planGoal(): void {
   const goal = args.slice(1).join(" ");
   if (!goal) {
-    console.error("Error: Goal required. Usage: constellation plan <goal>");
+    console.error("Error: Goal required. Usage: brute plan <goal>");
     process.exit(1);
   }
 
@@ -800,16 +792,16 @@ function planGoal(): void {
   console.log("\nSuggested workflow:");
   console.log("1. Analyze the goal and identify sub-tasks");
   console.log(
-    "2. Add each task with: npx constellation add <title> --desc <description>",
+    "2. Add each task with: npx brute add <title> --desc <description>",
   );
   console.log("3. Set dependencies with: --deps <task-id1,task-id2>");
-  console.log("4. Start executing with: npx constellation ready");
+  console.log("4. Start executing with: npx brute ready");
   console.log("\nExample:");
   console.log(
-    `  npx constellation add "Design database schema" --type feature --priority 1`,
+    `  npx brute add "Design database schema" --type feature --priority 1`,
   );
   console.log(
-    `  npx constellation add "Implement API endpoints" --type feature --priority 2 --deps task-xxx`,
+    `  npx brute add "Implement API endpoints" --type feature --priority 2 --deps task-xxx`,
   );
 }
 

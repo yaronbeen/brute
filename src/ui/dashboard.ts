@@ -1,5 +1,5 @@
 /**
- * Web Dashboard - Real-time monitoring for Constellation
+ * Web Dashboard - Real-time monitoring for Brute
  * Opens locally in browser, updates via WebSocket
  */
 
@@ -309,7 +309,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Constellation Dashboard</title>
+  <title>Brute Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .status-completed { background: #22c55e; }
@@ -337,9 +337,9 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       <div>
         <h1 class="text-3xl font-bold flex items-center gap-2">
           <span class="live-indicator text-green-500">●</span>
-          Constellation
+          Brute
         </h1>
-        <p class="text-gray-400">Agent Orchestration Dashboard</p>
+        <p class="text-gray-400">Task Orchestration Dashboard</p>
       </div>
       <div id="stats" class="flex gap-4 text-sm">
         <div class="bg-gray-800 px-3 py-2 rounded">

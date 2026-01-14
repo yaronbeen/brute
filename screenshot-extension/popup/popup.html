@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-top">
+        <h1>Image Downloader</h1>
+        <button id="settingsToggle" class="btn-icon-only" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="imageCount" class="image-count">
+        <span class="count-number">0</span>
+        <span class="count-label">images found</span>
+      </div>
+    </header>
+
+    <section class="filters">
+      <div class="filter-group">
+        <label class="filter-label">Size Filter</label>
+        <div class="size-filters">
+          <label class="checkbox-item">
+            <input type="checkbox" id="sizeSmall" value="small">
+            <span class="checkmark"></span>
+            <span class="checkbox-label">Small (&lt;100KB)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="sizeMedium" value="medium" checked>
+            <span class="checkmark"></span>
+            <span class="checkbox-label">Medium (100KB-1MB)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="sizeLarge" value="large" checked>
+            <span class="checkmark"></span>
+            <span class="checkbox-label">Large (&gt;1MB)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Format Filter</label>
+        <div class="format-filters">
+          <label class="chip-item">
+            <input type="checkbox" id="formatJpg" value="jpg" checked>
+            <span class="chip">JPG</span>
+          </label>
+          <label class="chip-item">
+            <input type="checkbox" id="formatPng" value="png" checked>
+            <span class="chip">PNG</span>
+          </label>
+          <label class="chip-item">
+            <input type="checkbox" id="formatGif" value="gif" checked>
+            <span class="chip">GIF</span>
+          </label>
+          <label class="chip-item">
+            <input type="checkbox" id="formatWebp" value="webp" checked>
+            <span class="chip">WebP</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Min Dimensions</label>
+        <div class="dimension-inputs">
+          <input type="number" id="minWidth" class="dim-input" placeholder="Width" min="0" value="100">
+          <span class="dim-separator">×</span>
+          <input type="number" id="minHeight" class="dim-input" placeholder="Height" min="0" value="100">
+          <span class="dim-unit">px</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="scanBtn" class="btn btn-secondary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        Scan Page
+      </button>
+      <button id="downloadBtn" class="btn btn-primary" disabled>
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Download All
+      </button>
+    </section>
+
+    <section id="progressSection" class="progress-section hidden">
+      <div class="progress-header">
+        <span id="progressText" class="progress-text">Downloading...</span>
+        <span id="progressPercent" class="progress-percent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div class="progress-details">
+        <span id="progressCurrent">0</span> / <span id="progressTotal">0</span> images
+      </div>
+      <button id="cancelBtn" class="btn btn-cancel">Cancel</button>
+    </section>
+
+    <section id="imageList" class="image-list hidden">
+      <div class="list-header">
+        <span class="list-title">Found Images</span>
+        <div class="list-controls">
+          <button id="selectAllBtn" class="btn-text">Select All</button>
+          <button id="selectNoneBtn" class="btn-text">Select None</button>
+          <button id="openGalleryBtn" class="btn-text btn-gallery">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            Gallery
+          </button>
+        </div>
+      </div>
+      <div id="imageGrid" class="image-grid">
+        <!-- Images will be populated here -->
+      </div>
+    </section>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <!-- Settings Panel Overlay -->
+  <div id="settingsPanel" class="settings-overlay hidden">
+    <div class="settings-container">
+      <header class="settings-header">
+        <h2 class="settings-title">Settings</h2>
+        <button id="closeSettingsBtn" class="btn-close" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="settings-content">
+        <!-- Download Folder -->
+        <div class="settings-group">
+          <label class="settings-label" for="settingFolder">Download Folder</label>
+          <input type="text" id="settingFolder" class="settings-input" placeholder="ImageDownloader" value="ImageDownloader">
+          <span class="settings-hint">Subfolder within your Downloads directory</span>
+        </div>
+
+        <!-- Naming Pattern -->
+        <div class="settings-group">
+          <label class="settings-label" for="settingNaming">Naming Pattern</label>
+          <select id="settingNaming" class="settings-select">
+            <option value="original">Original filename</option>
+            <option value="sequential">Sequential (prefix_0001.ext)</option>
+            <option value="timestamp">Timestamp (prefix_time_0001.ext)</option>
+            <option value="domain-timestamp">Domain + Timestamp</option>
+          </select>
+        </div>
+
+        <!-- Filename Prefix -->
+        <div class="settings-group">
+          <label class="settings-label" for="settingPrefix">Filename Prefix</label>
+          <input type="text" id="settingPrefix" class="settings-input" placeholder="image" value="image">
+          <span class="settings-hint">Used for sequential/timestamp patterns</span>
+        </div>
+
+        <!-- Minimum Size Threshold -->
+        <div class="settings-group">
+          <label class="settings-label" for="settingMinSize">Minimum File Size</label>
+          <div class="settings-row">
+            <input type="number" id="settingMinSize" class="settings-input settings-input-sm" min="0" value="0">
+            <select id="settingMinSizeUnit" class="settings-select settings-select-sm">
+              <option value="KB">KB</option>
+              <option value="MB">MB</option>
+              <option value="B">B</option>
+            </select>
+          </div>
+          <span class="settings-hint">0 = no minimum. Images below this size are excluded</span>
+        </div>
+
+        <!-- Auto-Zip Threshold -->
+        <div class="settings-group">
+          <label class="settings-label" for="settingAutoZip">Auto-Zip Multiple Downloads</label>
+          <div class="settings-row">
+            <input type="number" id="settingAutoZip" class="settings-input settings-input-sm" min="0" value="0">
+            <span class="settings-suffix">images</span>
+          </div>
+          <span class="settings-hint">0 = disabled. Zip files when downloading more than N images</span>
+        </div>
+
+        <!-- Download Delay -->
+        <div class="settings-group">
+          <label class="settings-label" for="settingDelay">Download Delay</label>
+          <div class="settings-row">
+            <input type="number" id="settingDelay" class="settings-input settings-input-sm" min="0" max="2000" value="100">
+            <span class="settings-suffix">ms</span>
+          </div>
+          <span class="settings-hint">Delay between batch downloads (50-500ms recommended)</span>
+        </div>
+
+        <!-- Toggles -->
+        <div class="settings-group">
+          <label class="settings-label">Options</label>
+
+          <label class="settings-toggle">
+            <input type="checkbox" id="settingAutoScan" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Auto-scan page on popup open</span>
+          </label>
+
+          <label class="settings-toggle">
+            <input type="checkbox" id="settingPreserveNames" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Preserve original filenames when possible</span>
+          </label>
+
+          <label class="settings-toggle">
+            <input type="checkbox" id="settingNotifications" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show download notifications</span>
+          </label>
+        </div>
+      </div>
+
+      <footer class="settings-footer">
+        <button id="resetSettingsBtn" class="btn btn-secondary btn-small">Reset Defaults</button>
+        <button id="saveSettingsBtn" class="btn btn-primary btn-small">Save Settings</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Image Gallery Overlay -->
+  <div id="galleryOverlay" class="gallery-overlay hidden">
+    <div class="gallery-container">
+      <header class="gallery-header">
+        <h2 class="gallery-title">Image Gallery</h2>
+        <div class="gallery-stats">
+          <span id="gallerySelected" class="gallery-stat">0 selected</span>
+          <span class="gallery-stat-divider">|</span>
+          <span id="galleryTotal" class="gallery-stat">0 images</span>
+        </div>
+        <button id="closeGalleryBtn" class="btn-close" aria-label="Close gallery">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="gallery-controls">
+        <div class="gallery-control-group">
+          <button id="gallerySelectAll" class="btn-control">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            Select All
+          </button>
+          <button id="gallerySelectNone" class="btn-control">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            </svg>
+            Select None
+          </button>
+          <button id="galleryInvertSelection" class="btn-control">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 0 1 9-9"></path>
+            </svg>
+            Invert
+          </button>
+        </div>
+        <div class="gallery-control-group">
+          <label class="gallery-size-label">View:</label>
+          <button id="galleryViewSmall" class="btn-view active" data-size="small" aria-label="Small thumbnails">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="4" height="4"></rect>
+              <rect x="10" y="3" width="4" height="4"></rect>
+              <rect x="17" y="3" width="4" height="4"></rect>
+              <rect x="3" y="10" width="4" height="4"></rect>
+              <rect x="10" y="10" width="4" height="4"></rect>
+              <rect x="17" y="10" width="4" height="4"></rect>
+              <rect x="3" y="17" width="4" height="4"></rect>
+              <rect x="10" y="17" width="4" height="4"></rect>
+              <rect x="17" y="17" width="4" height="4"></rect>
+            </svg>
+          </button>
+          <button id="galleryViewMedium" class="btn-view" data-size="medium" aria-label="Medium thumbnails">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="8" height="8"></rect>
+              <rect x="13" y="3" width="8" height="8"></rect>
+              <rect x="3" y="13" width="8" height="8"></rect>
+              <rect x="13" y="13" width="8" height="8"></rect>
+            </svg>
+          </button>
+          <button id="galleryViewLarge" class="btn-view" data-size="large" aria-label="Large thumbnails">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="18" height="8"></rect>
+              <rect x="3" y="13" width="18" height="8"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="galleryGrid" class="gallery-grid size-small">
+        <!-- Gallery images will be populated here -->
+      </div>
+
+      <footer class="gallery-footer">
+        <button id="galleryDownloadSelected" class="btn btn-primary" disabled>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download Selected
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Full Image Preview Modal -->
+  <div id="previewModal" class="preview-modal hidden">
+    <div class="preview-backdrop"></div>
+    <div class="preview-content">
+      <button id="previewClose" class="preview-close" aria-label="Close preview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <button id="previewPrev" class="preview-nav preview-prev" aria-label="Previous image">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button id="previewNext" class="preview-nav preview-next" aria-label="Next image">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+      <div class="preview-image-container">
+        <img id="previewImage" class="preview-image" src="" alt="Preview">
+      </div>
+      <div class="preview-info">
+        <div class="preview-info-row">
+          <span id="previewFilename" class="preview-filename">filename.jpg</span>
+        </div>
+        <div class="preview-info-row">
+          <span id="previewDimensions" class="preview-detail">0 x 0</span>
+          <span class="preview-divider">|</span>
+          <span id="previewSize" class="preview-detail">0 KB</span>
+          <span class="preview-divider">|</span>
+          <span id="previewFormat" class="preview-detail">JPG</span>
+        </div>
+        <div class="preview-actions">
+          <label class="preview-select-label">
+            <input type="checkbox" id="previewSelect" class="preview-checkbox">
+            <span class="preview-select-text">Select for download</span>
+          </label>
+          <button id="previewDownload" class="btn btn-small btn-primary">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../src/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

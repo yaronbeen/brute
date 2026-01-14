@@ -1,5 +1,5 @@
 /**
- * Constellation - Main Orchestrator
+ * Brute - Main Orchestrator
  * Coordinates all agents, manages lifecycle, provides unified interface
  */
 
@@ -30,7 +30,7 @@ import { createPlanner, type Planner, type Plan } from "./agents/planner.js";
 import { createDreamer, type Dreamer } from "./agents/dreamer.js";
 import { createDashboard, type Dashboard } from "./ui/dashboard.js";
 
-export interface ConstellationConfig {
+export interface BruteConfig {
   projectName: string;
   projectPath: string;
   maxWorkers: number;
@@ -45,9 +45,9 @@ export interface ConstellationConfig {
   };
 }
 
-export type ConstellationState = "stopped" | "running" | "paused";
+export type BruteState = "stopped" | "running" | "paused";
 
-export interface Constellation {
+export interface Brute {
   // Lifecycle
   start(initialTasks?: TaskInput[]): Promise<void>;
   stop(): Promise<void>;
@@ -64,8 +64,8 @@ export interface Constellation {
   stopDashboard(): void;
 
   // Queries
-  getState(): ConstellationState;
-  getStats(): ConstellationStats;
+  getState(): BruteState;
+  getStats(): BruteStats;
   getPendingTasks(): number;
 
   // Access to internals
@@ -75,8 +75,8 @@ export interface Constellation {
   getHumanGateway(): HumanGateway;
 }
 
-export interface ConstellationStats {
-  state: ConstellationState;
+export interface BruteStats {
+  state: BruteState;
   tasksTotal: number;
   tasksCompleted: number;
   tasksPending: number;
@@ -87,21 +87,21 @@ export interface ConstellationStats {
   totalCost: number;
 }
 
-const DEFAULT_CONFIG: ConstellationConfig = {
+const DEFAULT_CONFIG: BruteConfig = {
   projectName: "unnamed",
   projectPath: process.cwd(),
   maxWorkers: 2,
   strawberryThreshold: 2.0,
   modelBudget: 10.0,
-  storagePath: ".constellation/data.db",
+  storagePath: ".brute/data.db",
   dashboardPort: 3333,
 };
 
 /**
- * Constellation implementation
+ * Brute implementation
  */
-export class ConstellationImpl implements Constellation {
-  private state: ConstellationState = "stopped";
+export class BruteImpl implements Brute {
+  private state: BruteState = "stopped";
 
   // Core infrastructure
   private events: EventStream;
@@ -125,7 +125,7 @@ export class ConstellationImpl implements Constellation {
   // Config
   private projectContext: ProjectContext;
 
-  constructor(private config: ConstellationConfig) {
+  constructor(private config: BruteConfig) {
     // Initialize core infrastructure
     this.events = createEventStream();
     this.blackboard = createBlackboard(this.events);
@@ -180,7 +180,7 @@ export class ConstellationImpl implements Constellation {
   }
 
   /**
-   * Start the constellation
+   * Start the orchestrator
    */
   async start(initialTasks?: TaskInput[]): Promise<void> {
     if (this.state === "running") return;
@@ -224,7 +224,7 @@ export class ConstellationImpl implements Constellation {
   }
 
   /**
-   * Stop the constellation
+   * Stop the orchestrator
    */
   async stop(): Promise<void> {
     if (this.state === "stopped") return;
@@ -355,14 +355,14 @@ export class ConstellationImpl implements Constellation {
   /**
    * Get current state
    */
-  getState(): ConstellationState {
+  getState(): BruteState {
     return this.state;
   }
 
   /**
    * Get statistics
    */
-  getStats(): ConstellationStats {
+  getStats(): BruteStats {
     const allTasks = this.blackboard.getAll();
     const usage = this.modelGateway.getUsage();
 
@@ -441,12 +441,10 @@ export class ConstellationImpl implements Constellation {
 }
 
 /**
- * Create a new Constellation instance
+ * Create a new Brute instance
  */
-export function createConstellation(
-  config: Partial<ConstellationConfig>,
-): Constellation {
-  return new ConstellationImpl({ ...DEFAULT_CONFIG, ...config });
+export function createBrute(config: Partial<BruteConfig>): Brute {
+  return new BruteImpl({ ...DEFAULT_CONFIG, ...config });
 }
 
 // Re-export types for convenience

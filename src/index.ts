@@ -1,5 +1,5 @@
 /**
- * Constellation - Agent Orchestration with Observability and Memory
+ * Brute - Raw Task Orchestration for Claude Code
  *
  * Combining Ralph Wiggum (iteration), Beads (task memory), GSD (context engineering),
  * and Strawberry (hallucination detection) into a unified system.
@@ -95,12 +95,12 @@ export {
 
 // Main orchestrator
 export {
-  createConstellation,
-  type Constellation,
-  type ConstellationConfig,
-  type ConstellationState,
-  type ConstellationStats,
-} from "./constellation.js";
+  createBrute,
+  type Brute,
+  type BruteConfig,
+  type BruteState,
+  type BruteStats,
+} from "./brute.js";
 
 // UI exports
 export {

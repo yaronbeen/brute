@@ -1,10 +1,10 @@
-# Constellation - Agent Instructions
+# Brute - Agent Instructions
 
-This document teaches Claude Code how to use and work with the Constellation agent orchestration framework.
+This document teaches Claude Code how to use and work with the Brute agent orchestration framework.
 
 ## Overview
 
-Constellation is a unified agent orchestration framework combining:
+Brute is a unified agent orchestration framework combining:
 
 - **Ralph Wiggum** - Iterative execution loop with fresh context
 - **Beads** - Task memory and dependency graph
@@ -14,7 +14,7 @@ Constellation is a unified agent orchestration framework combining:
 ## Architecture
 
 ```
-                    Constellation
+                    Brute
                          |
           +--------------+--------------+
           |              |              |
@@ -117,7 +117,7 @@ Real-time monitoring UI:
 
 ## Usage with Claude Code
 
-Constellation is designed to work as a task orchestration layer for Claude Code. You (Claude Code) are the executor - Constellation tracks tasks and memory.
+Brute is designed to work as a task orchestration layer for Claude Code. You (Claude Code) are the executor - Brute tracks tasks and memory.
 
 ### Workflow
 
@@ -125,12 +125,12 @@ Constellation is designed to work as a task orchestration layer for Claude Code.
 ┌─────────────────────────────────────────────────────────┐
 │                    CONSTELLATION CLI                     │
 │                                                         │
-│  1. constellation add "task"  ──► Creates task          │
-│  2. constellation ready       ──► Shows ready tasks     │
-│  3. constellation claim <id>  ──► Claims for execution  │
+│  1. brute add "task"  ──► Creates task          │
+│  2. brute ready       ──► Shows ready tasks     │
+│  3. brute claim <id>  ──► Claims for execution  │
 │  4. [Claude Code executes]    ──► You do the work       │
-│  5. constellation complete    ──► Marks done            │
-│  6. constellation memory add  ──► Store learnings       │
+│  5. brute complete    ──► Marks done            │
+│  6. brute memory add  ──► Store learnings       │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -138,54 +138,54 @@ Constellation is designed to work as a task orchestration layer for Claude Code.
 
 ```bash
 # Initialize in current project
-npx constellation init
+npx brute init
 
 # TASK MANAGEMENT
-npx constellation add "Implement feature X" --type feature --priority 1
-npx constellation add "Fix bug Y" --type bug --desc "Detailed description"
-npx constellation add "Write tests" --deps task-123,task-456  # Dependencies
+npx brute add "Implement feature X" --type feature --priority 1
+npx brute add "Fix bug Y" --type bug --desc "Detailed description"
+npx brute add "Write tests" --deps task-123,task-456  # Dependencies
 
-npx constellation tasks        # List all tasks
-npx constellation ready        # Show tasks ready for execution
-npx constellation claim <id>   # Claim a task (shows context + related memories)
-npx constellation complete <id> --result "What was done"
-npx constellation fail <id> --reason "Why it failed"
+npx brute tasks        # List all tasks
+npx brute ready        # Show tasks ready for execution
+npx brute claim <id>   # Claim a task (shows context + related memories)
+npx brute complete <id> --result "What was done"
+npx brute fail <id> --reason "Why it failed"
 
 # MEMORY (persists learnings across sessions)
-npx constellation memory add "Always use TypeScript strict mode" --type decision
-npx constellation memory add "API returns 500 on null input" --type failure
-npx constellation memory list
-npx constellation memory search "typescript"
+npx brute memory add "Always use TypeScript strict mode" --type decision
+npx brute memory add "API returns 500 on null input" --type failure
+npx brute memory list
+npx brute memory search "typescript"
 
 # STATUS
-npx constellation stats        # Project statistics
-npx constellation dashboard    # Start web dashboard
+npx brute stats        # Project statistics
+npx brute dashboard    # Start web dashboard
 ```
 
 ### Example Session
 
 ```bash
 # 1. Start a new project
-npx constellation init
+npx brute init
 
 # 2. Add tasks for a feature
-npx constellation add "Design database schema" --type feature --priority 1
-npx constellation add "Create API endpoints" --type feature --priority 2 --deps task-xxx
-npx constellation add "Build frontend forms" --type feature --priority 3 --deps task-yyy
+npx brute add "Design database schema" --type feature --priority 1
+npx brute add "Create API endpoints" --type feature --priority 2 --deps task-xxx
+npx brute add "Build frontend forms" --type feature --priority 3 --deps task-yyy
 
 # 3. Work on highest priority ready task
-npx constellation ready
-npx constellation claim task-xxx
+npx brute ready
+npx brute claim task-xxx
 
 # 4. [You execute the task using your tools]
 # ... write code, run tests, etc ...
 
 # 5. Mark complete and record learnings
-npx constellation complete task-xxx --result "Created users table with id, email, password_hash"
-npx constellation memory add "Use bcrypt for password hashing" --type decision --tags security,auth
+npx brute complete task-xxx --result "Created users table with id, email, password_hash"
+npx brute memory add "Use bcrypt for password hashing" --type decision --tags security,auth
 
 # 6. Continue with next task
-npx constellation ready
+npx brute ready
 ```
 
 ### Daemon Mode (Optional)
@@ -194,29 +194,29 @@ For real-time dashboard without Claude Code executing:
 
 ```bash
 # Start dashboard only (no workers)
-npx constellation dashboard
+npx brute dashboard
 
 # Or run with API-based workers (requires ANTHROPIC_API_KEY)
-npx constellation-daemon run ./my-project 4
+npx brute-daemon run ./my-project 4
 ```
 
 ### Programmatic Usage
 
 ```typescript
-import { createConstellation } from "constellation";
+import { createBrute } from "brute";
 
-const constellation = createConstellation({
+const brute = createBrute({
   projectPath: "./my-project",
   maxWorkers: 2,
   modelBudget: 10.0, // Max dollars to spend
 });
 
 // Start (launches workers, dashboard)
-await constellation.start();
-const dashboardUrl = await constellation.startDashboard();
+await brute.start();
+const dashboardUrl = await brute.startDashboard();
 
 // Add tasks manually
-constellation.addTask({
+brute.addTask({
   title: "Implement login form",
   description: "Create React component with email/password fields",
   type: "feature",
@@ -224,15 +224,15 @@ constellation.addTask({
 });
 
 // Or plan from high-level goal
-await constellation.planGoal("Add user authentication");
+await brute.planGoal("Add user authentication");
 
 // Access internals
-const events = constellation.getEvents();
-const blackboard = constellation.getBlackboard();
-const memory = constellation.getMemory();
+const events = brute.getEvents();
+const blackboard = brute.getBlackboard();
+const memory = brute.getMemory();
 
 // Stop
-await constellation.stop();
+await brute.stop();
 ```
 
 ## Key Design Principles
@@ -294,7 +294,7 @@ src/
 │   └── dashboard.ts       # Web UI
 ├── cli/
 │   └── commands.ts        # CLI interface
-├── constellation.ts       # Main orchestrator
+├── brute.ts       # Main orchestrator
 └── index.ts               # Public API
 ```
 
@@ -325,7 +325,7 @@ When storing memories:
 
 ## Working with Claude Code
 
-When Claude Code uses Constellation:
+When Claude Code uses Brute:
 
 1. **Planning Phase**: Use `planGoal()` to decompose high-level goals
 2. **Execution Phase**: Workers automatically execute tasks

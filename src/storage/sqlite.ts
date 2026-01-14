@@ -1,5 +1,5 @@
 /**
- * SQLite Storage - Persistence layer for Constellation
+ * SQLite Storage - Persistence layer for Brute
  * Stores events, tasks, and memories durably
  */
 

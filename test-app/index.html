@@ -422,6 +422,50 @@
     .shake {
       animation: shake 0.3s ease;
     }
+
+    /* Drag and Drop */
+    .todo-item[draggable="true"] {
+      cursor: grab;
+    }
+
+    .todo-item[draggable="true"]:active {
+      cursor: grabbing;
+    }
+
+    .todo-item.dragging {
+      opacity: 0.5;
+      transform: rotate(2deg);
+      box-shadow: 12px 12px 0 var(--black);
+    }
+
+    .todo-item.drag-over {
+      border-top: 6px solid var(--yellow);
+      margin-top: -2px;
+    }
+
+    .drag-handle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      font-size: 1.2rem;
+      color: var(--gray);
+      cursor: grab;
+      user-select: none;
+      margin-right: 10px;
+    }
+
+    .drag-handle:hover {
+      color: var(--black);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .todo-item.done .drag-handle {
+      opacity: 0.5;
+    }
   </style>
 </head>
 <body>
@@ -735,9 +779,10 @@
         const dateInfo = formatDate(todo.dueDate);
 
         return `
-          <div class="todo-item ${todo.status === 'done' ? 'done' : ''}">
+          <div class="todo-item ${todo.status === 'done' ? 'done' : ''}" draggable="true" data-id="${todo.id}">
             <div class="status-bar ${todo.status}"></div>
             <div class="todo-header" style="padding-left: 28px;">
+              <span class="drag-handle">&#9776;</span>
               <div class="todo-title">${escapeHtml(todo.title)}</div>
               <div class="todo-meta">
                 <span class="tag priority-${todo.priority}">${todo.priority.toUpperCase()}</span>
@@ -768,6 +813,81 @@
       div.textContent = text;
       return div.innerHTML;
     }
+
+    // Drag and Drop functionality
+    let draggedItem = null;
+    let draggedId = null;
+
+    todoList.addEventListener('dragstart', (e) => {
+      const todoItem = e.target.closest('.todo-item');
+      if (!todoItem) return;
+
+      draggedItem = todoItem;
+      draggedId = todoItem.dataset.id;
+      todoItem.classList.add('dragging');
+
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', draggedId);
+    });
+
+    todoList.addEventListener('dragend', (e) => {
+      const todoItem = e.target.closest('.todo-item');
+      if (todoItem) {
+        todoItem.classList.remove('dragging');
+      }
+
+      // Remove drag-over class from all items
+      document.querySelectorAll('.todo-item.drag-over').forEach(item => {
+        item.classList.remove('drag-over');
+      });
+
+      draggedItem = null;
+      draggedId = null;
+    });
+
+    todoList.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+
+      const todoItem = e.target.closest('.todo-item');
+      if (todoItem && todoItem !== draggedItem) {
+        // Remove drag-over from other items
+        document.querySelectorAll('.todo-item.drag-over').forEach(item => {
+          if (item !== todoItem) item.classList.remove('drag-over');
+        });
+        todoItem.classList.add('drag-over');
+      }
+    });
+
+    todoList.addEventListener('dragleave', (e) => {
+      const todoItem = e.target.closest('.todo-item');
+      if (todoItem && !todoItem.contains(e.relatedTarget)) {
+        todoItem.classList.remove('drag-over');
+      }
+    });
+
+    todoList.addEventListener('drop', (e) => {
+      e.preventDefault();
+
+      const targetItem = e.target.closest('.todo-item');
+      if (!targetItem || !draggedId) return;
+
+      const targetId = targetItem.dataset.id;
+      if (targetId === draggedId) return;
+
+      // Find indices in the main todos array
+      const draggedIndex = todos.findIndex(t => t.id === draggedId);
+      const targetIndex = todos.findIndex(t => t.id === targetId);
+
+      if (draggedIndex === -1 || targetIndex === -1) return;
+
+      // Remove dragged item and insert at target position
+      const [movedTodo] = todos.splice(draggedIndex, 1);
+      todos.splice(targetIndex, 0, movedTodo);
+
+      save();
+      render();
+    });
 
     // Close modal on overlay click
     editModal.addEventListener('click', (e) => {

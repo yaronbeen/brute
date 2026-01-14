@@ -1,5 +1,5 @@
 /**
- * Event Stream - The nervous system of Constellation
+ * Event Stream - The nervous system of Brute
  * Every state change is an event. Nothing mutates directly.
  */
 

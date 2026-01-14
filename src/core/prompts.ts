@@ -67,7 +67,7 @@ const BUILTIN_PROMPTS: PromptTemplate[] = [
     name: "Worker System Prompt",
     version: "1.0.0",
     variables: ["worker_id", "project_context"],
-    template: `You are Worker {{worker_id}}, part of the Constellation agent orchestration system.
+    template: `You are Worker {{worker_id}}, part of the Brute task orchestration system.
 
 Your role is to complete assigned tasks by:
 1. Understanding the task requirements
