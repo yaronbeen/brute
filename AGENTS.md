@@ -1,340 +1,183 @@
 # Brute - Agent Instructions
 
-This document teaches Claude Code how to use and work with the Brute agent orchestration framework.
+Instructions for Claude Code on how to use the Brute task orchestration framework.
 
-## Overview
-
-Brute is a unified agent orchestration framework combining:
-
-- **Ralph Wiggum** - Iterative execution loop with fresh context
-- **Beads** - Task memory and dependency graph
-- **GSD (Get Shit Done)** - Context engineering principles
-- **Strawberry** - Information-theoretic hallucination detection
-
-## Architecture
-
-```
-                    Brute
-                         |
-          +--------------+--------------+
-          |              |              |
-      EventStream   Blackboard      Memory
-          |              |              |
-          v              v              v
-   [All Events]  [Task Graph]   [Episodic Store]
-          |              |              |
-          +------+-------+------+-------+
-                 |              |
-             Workers        Dreamer
-                 |              |
-                 v              v
-          [Execute Tasks]  [Consolidate]
-```
-
-## Core Components
-
-### EventStream (`src/core/events.ts`)
-
-All state changes flow through events. Subscribe to:
-
-- `task.*` - Task lifecycle (created, claimed, completed, failed)
-- `worker.*` - Worker state (spawned, heartbeat, died)
-- `memory.*` - Memory operations (stored, verified, pruned)
-- `human.*` - Human requests and responses
-- `model.*` - LLM calls
-- `strawberry.*` - Verification results
-
-### Blackboard (`src/core/blackboard.ts`)
-
-Beads-style task graph with:
-
-- Task states: `pending`, `ready`, `claimed`, `completed`, `blocked`, `failed`
-- Dependency tracking - tasks become `ready` when dependencies complete
-- Atomic claim/release for worker coordination
-
-### Memory (`src/core/memory.ts`)
-
-Episodic memory with:
-
-- Types: `decision`, `failure`, `insight`, `relationship`, `question`
-- Confidence scores (0-1)
-- Evidence chains for Strawberry verification
-- Semantic search via tags
-
-### StrawberryGate (`src/core/strawberry.ts`)
-
-Hallucination detection using information-theoretic budget gap:
-
-- Claims must be supported by evidence
-- Budget = total information in evidence
-- Gap = claim complexity - evidence support
-- Verification fails if gap > threshold
-
-### ModelGateway (`src/core/model-gateway.ts`)
-
-Anthropic SDK integration with:
-
-- Cost tracking per model
-- Budget limits
-- Tool call support
-
-### Workers (`src/agents/worker.ts`)
-
-Ralph Loop execution:
-
-1. Claim ready task from blackboard
-2. Build fresh context (GSD principle)
-3. Execute with LLM + tools
-4. Verify result through Strawberry
-5. Store learnings in memory
-6. Mark task complete/failed
-7. Repeat until no work
-
-### Overseer (`src/agents/overseer.ts`)
-
-Supervises workers:
-
-- Detects stuck workers (no heartbeat)
-- Detects spin loops (same errors repeating)
-- Can intervene: reassign tasks, request human help
-
-### Dreamer (`src/agents/dreamer.ts`)
-
-Memory consolidation:
-
-- Triggers after N task completions
-- Prunes old/low-confidence memories
-- Consolidates similar memories
-- Generates insights from patterns
-
-### Dashboard (`src/ui/dashboard.ts`)
-
-Real-time monitoring UI:
-
-- Opens at `http://localhost:3333`
-- Shows tasks, workers, events, memories
-- Handles human approval requests
-
-## Usage with Claude Code
-
-Brute is designed to work as a task orchestration layer for Claude Code. You (Claude Code) are the executor - Brute tracks tasks and memory.
-
-### Workflow
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    CONSTELLATION CLI                     │
-│                                                         │
-│  1. brute add "task"  ──► Creates task          │
-│  2. brute ready       ──► Shows ready tasks     │
-│  3. brute claim <id>  ──► Claims for execution  │
-│  4. [Claude Code executes]    ──► You do the work       │
-│  5. brute complete    ──► Marks done            │
-│  6. brute memory add  ──► Store learnings       │
-└─────────────────────────────────────────────────────────┘
-```
-
-### CLI Commands
+## Quick Reference
 
 ```bash
-# Initialize in current project
-npx brute init
+# Execute a goal (breaks into tasks, loops until done)
+./brute.sh "Build feature X"
 
-# TASK MANAGEMENT
-npx brute add "Implement feature X" --type feature --priority 1
-npx brute add "Fix bug Y" --type bug --desc "Detailed description"
-npx brute add "Write tests" --deps task-123,task-456  # Dependencies
+# Execute existing ready tasks
+./brute.sh run
 
-npx brute tasks        # List all tasks
-npx brute ready        # Show tasks ready for execution
-npx brute claim <id>   # Claim a task (shows context + related memories)
-npx brute complete <id> --result "What was done"
-npx brute fail <id> --reason "Why it failed"
+# Execute one task only
+./brute.sh once
 
-# MEMORY (persists learnings across sessions)
-npx brute memory add "Always use TypeScript strict mode" --type decision
-npx brute memory add "API returns 500 on null input" --type failure
-npx brute memory list
-npx brute memory search "typescript"
-
-# STATUS
-npx brute stats        # Project statistics
-npx brute dashboard    # Start web dashboard
+# Check status
+./brute.sh status
 ```
 
-### Example Session
+## What Brute Does
+
+1. **Breaks goals into tasks** - Claude plans the work
+2. **Loops with fresh context** - Each task gets a new Claude session
+3. **Persists memory** - Learnings survive across sessions
+4. **Tracks progress** - Tasks have states (ready/claimed/completed/failed)
+
+## The Ralph Principle
+
+Each iteration spawns a **fresh Claude session**:
+
+- No context accumulation
+- No hallucination buildup
+- Memories injected at start of each session
+
+## CLI Commands
+
+### Task Management
 
 ```bash
-# 1. Start a new project
-npx brute init
+# Add tasks
+brute add "Implement login" --type feature --priority 1
+brute add "Fix bug in auth" --type bug --desc "Detailed description"
+brute add "Write tests" --deps task-123,task-456  # Dependencies
 
-# 2. Add tasks for a feature
-npx brute add "Design database schema" --type feature --priority 1
-npx brute add "Create API endpoints" --type feature --priority 2 --deps task-xxx
-npx brute add "Build frontend forms" --type feature --priority 3 --deps task-yyy
+# View tasks
+brute tasks          # All tasks
+brute ready          # Ready for execution
+brute show <id>      # Task details
 
-# 3. Work on highest priority ready task
-npx brute ready
-npx brute claim task-xxx
+# Execute tasks
+brute claim <id>                           # Claim for work
+brute complete <id> --result "What I did"  # Mark done
+brute fail <id> --reason "Why"             # Mark failed
 
-# 4. [You execute the task using your tools]
-# ... write code, run tests, etc ...
-
-# 5. Mark complete and record learnings
-npx brute complete task-xxx --result "Created users table with id, email, password_hash"
-npx brute memory add "Use bcrypt for password hashing" --type decision --tags security,auth
-
-# 6. Continue with next task
-npx brute ready
+# Stats
+brute stats
 ```
 
-### Daemon Mode (Optional)
-
-For real-time dashboard without Claude Code executing:
+### Memory System
 
 ```bash
-# Start dashboard only (no workers)
-npx brute dashboard
+# Add memories (REQUIRED after each task)
+brute memory add "Using PostgreSQL for ACID" --type decision
+brute memory add "Need to handle null in API" --type insight
+brute memory add "OAuth implicit flow deprecated" --type failure
+brute memory add "AuthService calls UserRepo" --type relationship
 
-# Or run with API-based workers (requires ANTHROPIC_API_KEY)
-npx brute-daemon run ./my-project 4
+# With tags for searchability
+brute memory add "Always validate JWT expiry" --type insight --tags "auth,security"
+
+# View/search
+brute memory list
+brute memory search "database"
 ```
 
-### Programmatic Usage
+### Memory Types
 
-```typescript
-import { createBrute } from "brute";
+| Type           | When to Use                             |
+| -------------- | --------------------------------------- |
+| `decision`     | Architectural/technical choices and WHY |
+| `insight`      | Patterns, gotchas, things that work     |
+| `failure`      | What doesn't work (prevent repeating)   |
+| `relationship` | How components connect                  |
+| `question`     | Unresolved questions for later          |
 
-const brute = createBrute({
-  projectPath: "./my-project",
-  maxWorkers: 2,
-  modelBudget: 10.0, // Max dollars to spend
-});
+## Workflow: Executing a Task
 
-// Start (launches workers, dashboard)
-await brute.start();
-const dashboardUrl = await brute.startDashboard();
+When Brute spawns you (Claude) for a task:
 
-// Add tasks manually
-brute.addTask({
-  title: "Implement login form",
-  description: "Create React component with email/password fields",
-  type: "feature",
-  priority: 1,
-});
+### 1. Read Memories First
 
-// Or plan from high-level goal
-await brute.planGoal("Add user authentication");
+The prompt includes all project memories. **Follow established decisions**.
 
-// Access internals
-const events = brute.getEvents();
-const blackboard = brute.getBlackboard();
-const memory = brute.getMemory();
+### 2. Execute the Task
 
-// Stop
-await brute.stop();
+Do the work using your tools (Read, Write, Edit, Bash, etc.)
+
+### 3. Store Learnings (REQUIRED)
+
+```bash
+node dist/cli/claude-code.js memory add "What you learned" --type decision
 ```
 
-## Key Design Principles
+### 4. Mark Complete
 
-### Fresh Context Per Iteration (GSD)
+```bash
+node dist/cli/claude-code.js complete <task-id> --result "What you did"
+```
 
-Each Ralph loop iteration builds context from scratch:
-
-- No accumulated hallucinations
-- Task-specific focus
-- Evidence-based reasoning
-
-### Memory Verification (Strawberry)
-
-All memories are verified before storage:
-
-- Evidence chains required
-- Information budget calculated
-- Confidence scores assigned
-
-### Event Sourcing
-
-All state changes are events:
-
-- Full audit trail
-- Temporal queries
-- Debugging visibility
-
-### Human-in-the-Loop
-
-Workers can request human help:
-
-- Approvals for risky operations
-- Clarification questions
-- Manual intervention
-
-## File Structure
+## Example Session Flow
 
 ```
-src/
-├── core/
-│   ├── events.ts          # Event sourcing foundation
-│   ├── blackboard.ts      # Task graph (Beads)
-│   ├── memory.ts          # Episodic memory
-│   ├── strawberry.ts      # Hallucination detection
-│   ├── model-gateway.ts   # LLM integration
-│   ├── tools.ts           # Tool registry
-│   ├── prompts.ts         # Prompt templates
-│   ├── context-builder.ts # Context assembly
-│   └── human-gateway.ts   # Human requests
-├── agents/
-│   ├── worker.ts          # Ralph loop executor
-│   ├── overseer.ts        # Worker supervisor
-│   ├── planner.ts         # Goal decomposition
-│   └── dreamer.ts         # Memory consolidation
-├── storage/
-│   └── sqlite.ts          # Persistence
-├── ui/
-│   └── dashboard.ts       # Web UI
-├── cli/
-│   └── commands.ts        # CLI interface
-├── brute.ts       # Main orchestrator
-└── index.ts               # Public API
+Session 1: "Set up database"
+├── Reads: (no memories yet)
+├── Decides: PostgreSQL, TypeScript ORM
+├── Writes memory: "Using PostgreSQL with Prisma ORM for type safety"
+└── Completes task
+
+Session 2: "Create user model"
+├── Reads: "Using PostgreSQL with Prisma ORM..."
+├── Follows: Uses Prisma (not raw SQL)
+├── Discovers: "Prisma needs explicit ID types for relations"
+├── Writes memory: insight about Prisma relations
+└── Completes task
+
+Session 3: "Add authentication"
+├── Reads: All prior memories
+├── Knows: Prisma ORM, PostgreSQL, relation patterns
+├── Builds: Consistent with Sessions 1-2
+└── Adds more learnings
 ```
+
+## Task States
+
+```
+pending  →  ready  →  claimed  →  completed
+                  ↘            ↗
+                    →  failed
+```
+
+- `pending`: Has unmet dependencies
+- `ready`: All dependencies met, can be claimed
+- `claimed`: Being worked on
+- `completed`: Done successfully
+- `failed`: Could not complete
+
+## Directory Structure
+
+```
+.brute/
+├── config.json    # Project settings
+├── tasks.json     # Task state
+└── memory.json    # Persistent learnings
+```
+
+## Tips for Effective Memories
+
+**Good memory:**
+
+```
+"Using PostgreSQL instead of MongoDB because we need ACID transactions
+for payment processing. Chose Prisma as ORM for TypeScript type safety."
+```
+
+**Bad memory:**
+
+```
+"Set up database"  # Too vague, no context
+```
+
+**Include:**
+
+- WHAT was decided
+- WHY it was decided
+- Any gotchas discovered
 
 ## Environment Variables
 
-- `ANTHROPIC_API_KEY` - Required for Claude API (when not using Claude Code)
-- `CONSTELLATION_DEBUG` - Set to `true` for verbose logging
-
-## Task Types
-
-When creating tasks, use these types:
-
-- `feature` - New functionality
-- `bug` - Fix existing issues
-- `refactor` - Code improvement
-- `docs` - Documentation
-- `test` - Test coverage
-
-## Memory Types
-
-When storing memories:
-
-- `decision` - Architectural choices with rationale
-- `failure` - What didn't work and why
-- `insight` - Patterns discovered
-- `relationship` - Code/concept connections
-- `question` - Unresolved questions
-
-## Working with Claude Code
-
-When Claude Code uses Brute:
-
-1. **Planning Phase**: Use `planGoal()` to decompose high-level goals
-2. **Execution Phase**: Workers automatically execute tasks
-3. **Monitoring**: Dashboard shows real-time progress
-4. **Human Help**: Approve/deny requests in dashboard
-5. **Memory**: Learnings persist across sessions
-
-The framework handles context limits by:
-
-- Fresh context per iteration (no accumulation)
-- Episodic memory for relevant history
-- Confidence-weighted memory retrieval
+```bash
+BRUTE_MAX_ITERATIONS=50  # Max tasks per run
+BRUTE_DELAY=2            # Seconds between tasks
+```
