@@ -1,0 +1,29 @@
+{"id":"bd-0001","title":"Initialize git repo and project structure","status":"completed","priority":100,"dependencies":[],"created":1736899200000}
+{"id":"bd-0002","title":"Create package.json with TypeScript + dependencies","status":"completed","priority":100,"dependencies":["bd-0001"],"created":1736899200000}
+{"id":"bd-0003","title":"Set up tsconfig.json and build tooling","status":"completed","priority":100,"dependencies":["bd-0002"],"created":1736899200000}
+{"id":"bd-0004","title":"Create .beads/ directory for task tracking","status":"completed","priority":100,"dependencies":["bd-0001"],"created":1736899200000}
+{"id":"bd-0010","title":"Implement core/events.ts (EventStream)","status":"ready","priority":95,"dependencies":["bd-0003"],"created":1736899200000}
+{"id":"bd-0011","title":"Implement core/blackboard.ts (Task Graph)","status":"pending","priority":90,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0012","title":"Implement storage/sqlite.ts (Persistence)","status":"pending","priority":85,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0020","title":"Implement core/memory.ts (Episodic Memory)","status":"pending","priority":80,"dependencies":["bd-0010","bd-0012"],"created":1736899200000}
+{"id":"bd-0021","title":"Implement core/strawberry.ts (Hallucination Gate)","status":"pending","priority":80,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0022","title":"Implement core/semantic-index.ts (Vector Search)","status":"pending","priority":60,"dependencies":["bd-0020"],"created":1736899200000}
+{"id":"bd-0030","title":"Implement core/model-gateway.ts (LLM Interface)","status":"pending","priority":75,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0031","title":"Implement core/tools.ts (Tool Registry)","status":"pending","priority":75,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0032","title":"Implement core/context-builder.ts (Context Assembly)","status":"pending","priority":70,"dependencies":["bd-0020","bd-0031"],"created":1736899200000}
+{"id":"bd-0033","title":"Implement core/prompts.ts (Prompt Library)","status":"pending","priority":65,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0040","title":"Implement agents/worker.ts (Ralph Loop Worker)","status":"pending","priority":90,"dependencies":["bd-0011","bd-0020","bd-0030","bd-0031","bd-0032"],"created":1736899200000}
+{"id":"bd-0041","title":"Implement agents/overseer.ts (Supervisor)","status":"pending","priority":75,"dependencies":["bd-0010","bd-0040"],"created":1736899200000}
+{"id":"bd-0042","title":"Implement agents/planner.ts (Task Decomposition)","status":"pending","priority":70,"dependencies":["bd-0011","bd-0030"],"created":1736899200000}
+{"id":"bd-0043","title":"Implement agents/dreamer.ts (Memory Consolidation)","status":"pending","priority":60,"dependencies":["bd-0020","bd-0021"],"created":1736899200000}
+{"id":"bd-0050","title":"Implement core/human-gateway.ts (Approvals)","status":"pending","priority":70,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0051","title":"Implement ui/web-dashboard.ts (React Dashboard)","status":"pending","priority":75,"dependencies":["bd-0010","bd-0011","bd-0020"],"created":1736899200000}
+{"id":"bd-0060","title":"Implement validation/playwright-validator.ts","status":"pending","priority":65,"dependencies":["bd-0010","bd-0031"],"created":1736899200000}
+{"id":"bd-0061","title":"Implement core/tools-playwright.ts","status":"pending","priority":60,"dependencies":["bd-0031","bd-0060"],"created":1736899200000}
+{"id":"bd-0062","title":"Implement core/checkpoint.ts (Recovery)","status":"pending","priority":55,"dependencies":["bd-0010","bd-0011","bd-0020"],"created":1736899200000}
+{"id":"bd-0070","title":"Implement adapters/vcs.ts (Git Integration)","status":"pending","priority":50,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0071","title":"Implement core/metrics.ts (Observability)","status":"pending","priority":50,"dependencies":["bd-0010"],"created":1736899200000}
+{"id":"bd-0072","title":"Implement constellation.ts (Main Orchestrator)","status":"pending","priority":85,"dependencies":["bd-0040","bd-0041","bd-0042","bd-0043","bd-0051"],"created":1736899200000}
+{"id":"bd-0073","title":"Implement cli/commands.ts (CLI Interface)","status":"pending","priority":80,"dependencies":["bd-0072"],"created":1736899200000}
+{"id":"bd-0074","title":"Implement index.ts (Entry Point)","status":"pending","priority":80,"dependencies":["bd-0073"],"created":1736899200000}
+{"id":"bd-0080","title":"Self-host: Use Constellation for remaining tasks","status":"pending","priority":100,"dependencies":["bd-0074"],"created":1736899200000}
