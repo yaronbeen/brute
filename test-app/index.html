@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BRUTAL TODO</title>
+  <style>
+    /* Neo-Brutalist Design System */
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --yellow: #ffff00;
+      --red: #ff0000;
+      --blue: #0000ff;
+      --green: #00ff00;
+      --gray: #888888;
+      --border: 4px solid var(--black);
+      --shadow: 8px 8px 0 var(--black);
+      --shadow-sm: 4px 4px 0 var(--black);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: var(--white);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 4rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -2px;
+      border-bottom: 8px solid var(--black);
+      padding-bottom: 10px;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 15px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 15px;
+    }
+
+    .stat-box {
+      background: var(--yellow);
+      border: var(--border);
+      padding: 10px 20px;
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .stat-box.done {
+      background: var(--green);
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--white);
+      border: var(--border);
+      padding: 15px 30px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.1s ease;
+    }
+
+    .btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--black);
+    }
+
+    .btn:active {
+      transform: translate(4px, 4px);
+      box-shadow: none;
+    }
+
+    .btn.primary {
+      background: var(--yellow);
+    }
+
+    .btn.danger {
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .btn.success {
+      background: var(--green);
+    }
+
+    .btn.small {
+      padding: 8px 15px;
+      font-size: 0.8rem;
+    }
+
+    /* Form */
+    .add-form {
+      background: var(--white);
+      border: var(--border);
+      padding: 30px;
+      margin-bottom: 40px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+
+    input, select, textarea {
+      border: var(--border);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      background: var(--white);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: var(--yellow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-btn {
+      background: var(--white);
+      border: var(--border);
+      padding: 10px 20px;
+      font-family: inherit;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .filter-btn:hover:not(.active) {
+      background: var(--gray);
+    }
+
+    /* Todo List */
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .todo-item {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .todo-item:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 10px 10px 0 var(--black);
+    }
+
+    .todo-item.done {
+      opacity: 0.6;
+    }
+
+    .todo-item.done .todo-title {
+      text-decoration: line-through;
+    }
+
+    .todo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: var(--border);
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .todo-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .todo-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: 3px solid var(--black);
+    }
+
+    .tag.priority-high {
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .tag.priority-medium {
+      background: var(--yellow);
+    }
+
+    .tag.priority-low {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .tag.category {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .tag.due {
+      background: var(--white);
+    }
+
+    .tag.due.overdue {
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .todo-body {
+      padding: 20px;
+      border-bottom: var(--border);
+    }
+
+    .todo-description {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 10px;
+      padding: 15px 20px;
+      background: #f5f5f5;
+      flex-wrap: wrap;
+    }
+
+    /* Status indicator */
+    .status-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+    }
+
+    .status-bar.pending {
+      background: var(--gray);
+    }
+
+    .status-bar.in-progress {
+      background: var(--yellow);
+    }
+
+    .status-bar.done {
+      background: var(--green);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      border: var(--border);
+      border-style: dashed;
+    }
+
+    .empty-state h3 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      display: none;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: var(--border);
+      background: var(--yellow);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 30px;
+    }
+
+    .close-btn {
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      width: 40px;
+      height: 40px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.5rem;
+      }
+
+      .add-form {
+        padding: 20px;
+      }
+
+      .todo-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Animation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>BRUTAL TODO</h1>
+      <div class="stats">
+        <div class="stat-box" id="total-count">TOTAL: 0</div>
+        <div class="stat-box done" id="done-count">DONE: 0</div>
+      </div>
+    </header>
+
+    <!-- Add Form -->
+    <form class="add-form" id="todo-form">
+      <h2>+ NEW TASK</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="title">TITLE *</label>
+          <input type="text" id="title" required placeholder="What needs to be done?">
+        </div>
+        <div class="form-group">
+          <label for="category">CATEGORY</label>
+          <select id="category">
+            <option value="work">WORK</option>
+            <option value="personal">PERSONAL</option>
+            <option value="health">HEALTH</option>
+            <option value="learning">LEARNING</option>
+            <option value="other">OTHER</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="priority">PRIORITY</label>
+          <select id="priority">
+            <option value="medium">MEDIUM</option>
+            <option value="high">HIGH</option>
+            <option value="low">LOW</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="due-date">DUE DATE</label>
+          <input type="date" id="due-date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="description">DESCRIPTION</label>
+        <textarea id="description" placeholder="Add more details..."></textarea>
+      </div>
+      <div style="margin-top: 20px;">
+        <button type="submit" class="btn primary">ADD TASK</button>
+      </div>
+    </form>
+
+    <!-- Filters -->
+    <div class="filters">
+      <span style="font-weight: 900;">FILTER:</span>
+      <button class="filter-btn active" data-filter="all">ALL</button>
+      <button class="filter-btn" data-filter="pending">PENDING</button>
+      <button class="filter-btn" data-filter="in-progress">IN PROGRESS</button>
+      <button class="filter-btn" data-filter="done">DONE</button>
+      <select id="category-filter" style="border: 4px solid black; padding: 10px; font-weight: 900;">
+        <option value="all">ALL CATEGORIES</option>
+        <option value="work">WORK</option>
+        <option value="personal">PERSONAL</option>
+        <option value="health">HEALTH</option>
+        <option value="learning">LEARNING</option>
+        <option value="other">OTHER</option>
+      </select>
+    </div>
+
+    <!-- Todo List -->
+    <div class="todo-list" id="todo-list">
+      <div class="empty-state">
+        <h3>NO TASKS YET</h3>
+        <p>Add your first task above</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>EDIT TASK</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-form">
+          <input type="hidden" id="edit-id">
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label for="edit-title">TITLE *</label>
+            <input type="text" id="edit-title" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-category">CATEGORY</label>
+              <select id="edit-category">
+                <option value="work">WORK</option>
+                <option value="personal">PERSONAL</option>
+                <option value="health">HEALTH</option>
+                <option value="learning">LEARNING</option>
+                <option value="other">OTHER</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit-priority">PRIORITY</label>
+              <select id="edit-priority">
+                <option value="medium">MEDIUM</option>
+                <option value="high">HIGH</option>
+                <option value="low">LOW</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-status">STATUS</label>
+              <select id="edit-status">
+                <option value="pending">PENDING</option>
+                <option value="in-progress">IN PROGRESS</option>
+                <option value="done">DONE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit-due-date">DUE DATE</label>
+              <input type="date" id="edit-due-date">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label for="edit-description">DESCRIPTION</label>
+            <textarea id="edit-description"></textarea>
+          </div>
+          <button type="submit" class="btn primary">SAVE CHANGES</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let todos = JSON.parse(localStorage.getItem('brutal-todos')) || [];
+    let currentFilter = 'all';
+    let categoryFilter = 'all';
+
+    // DOM Elements
+    const todoForm = document.getElementById('todo-form');
+    const editForm = document.getElementById('edit-form');
+    const todoList = document.getElementById('todo-list');
+    const editModal = document.getElementById('edit-modal');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const categoryFilterSelect = document.getElementById('category-filter');
+
+    // Initialize
+    render();
+
+    // Event Listeners
+    todoForm.addEventListener('submit', addTodo);
+    editForm.addEventListener('submit', saveTodo);
+    filterBtns.forEach(btn => btn.addEventListener('click', setFilter));
+    categoryFilterSelect.addEventListener('change', setCategoryFilter);
+
+    // Add new todo
+    function addTodo(e) {
+      e.preventDefault();
+
+      const todo = {
+        id: Date.now().toString(),
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        category: document.getElementById('category').value,
+        priority: document.getElementById('priority').value,
+        dueDate: document.getElementById('due-date').value,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      todos.unshift(todo);
+      save();
+      render();
+      todoForm.reset();
+
+      // Visual feedback
+      const firstItem = todoList.querySelector('.todo-item');
+      if (firstItem) {
+        firstItem.classList.add('shake');
+        setTimeout(() => firstItem.classList.remove('shake'), 300);
+      }
+    }
+
+    // Save todo (edit)
+    function saveTodo(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('edit-id').value;
+      const index = todos.findIndex(t => t.id === id);
+
+      if (index !== -1) {
+        todos[index] = {
+          ...todos[index],
+          title: document.getElementById('edit-title').value,
+          description: document.getElementById('edit-description').value,
+          category: document.getElementById('edit-category').value,
+          priority: document.getElementById('edit-priority').value,
+          status: document.getElementById('edit-status').value,
+          dueDate: document.getElementById('edit-due-date').value
+        };
+        save();
+        render();
+        closeModal();
+      }
+    }
+
+    // Delete todo
+    function deleteTodo(id) {
+      if (confirm('DELETE THIS TASK?')) {
+        todos = todos.filter(t => t.id !== id);
+        save();
+        render();
+      }
+    }
+
+    // Toggle status
+    function toggleStatus(id) {
+      const todo = todos.find(t => t.id === id);
+      if (todo) {
+        const statuses = ['pending', 'in-progress', 'done'];
+        const currentIndex = statuses.indexOf(todo.status);
+        todo.status = statuses[(currentIndex + 1) % statuses.length];
+        save();
+        render();
+      }
+    }
+
+    // Edit todo
+    function editTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      if (todo) {
+        document.getElementById('edit-id').value = todo.id;
+        document.getElementById('edit-title').value = todo.title;
+        document.getElementById('edit-description').value = todo.description || '';
+        document.getElementById('edit-category').value = todo.category;
+        document.getElementById('edit-priority').value = todo.priority;
+        document.getElementById('edit-status').value = todo.status;
+        document.getElementById('edit-due-date').value = todo.dueDate || '';
+        editModal.classList.add('active');
+      }
+    }
+
+    // Close modal
+    function closeModal() {
+      editModal.classList.remove('active');
+    }
+
+    // Set filter
+    function setFilter(e) {
+      filterBtns.forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+      currentFilter = e.target.dataset.filter;
+      render();
+    }
+
+    // Set category filter
+    function setCategoryFilter(e) {
+      categoryFilter = e.target.value;
+      render();
+    }
+
+    // Save to localStorage
+    function save() {
+      localStorage.setItem('brutal-todos', JSON.stringify(todos));
+    }
+
+    // Format date
+    function formatDate(dateStr) {
+      if (!dateStr) return null;
+      const date = new Date(dateStr);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const isOverdue = date < today;
+      const formatted = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      return { formatted, isOverdue };
+    }
+
+    // Render todos
+    function render() {
+      // Filter todos
+      let filtered = todos.filter(todo => {
+        if (currentFilter !== 'all' && todo.status !== currentFilter) return false;
+        if (categoryFilter !== 'all' && todo.category !== categoryFilter) return false;
+        return true;
+      });
+
+      // Update stats
+      document.getElementById('total-count').textContent = `TOTAL: ${todos.length}`;
+      document.getElementById('done-count').textContent = `DONE: ${todos.filter(t => t.status === 'done').length}`;
+
+      // Render list
+      if (filtered.length === 0) {
+        todoList.innerHTML = `
+          <div class="empty-state">
+            <h3>NO TASKS FOUND</h3>
+            <p>${todos.length === 0 ? 'Add your first task above' : 'Try changing the filter'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      todoList.innerHTML = filtered.map(todo => {
+        const dateInfo = formatDate(todo.dueDate);
+
+        return `
+          <div class="todo-item ${todo.status === 'done' ? 'done' : ''}">
+            <div class="status-bar ${todo.status}"></div>
+            <div class="todo-header" style="padding-left: 28px;">
+              <div class="todo-title">${escapeHtml(todo.title)}</div>
+              <div class="todo-meta">
+                <span class="tag priority-${todo.priority}">${todo.priority.toUpperCase()}</span>
+                <span class="tag category">${todo.category.toUpperCase()}</span>
+                ${dateInfo ? `<span class="tag due ${dateInfo.isOverdue && todo.status !== 'done' ? 'overdue' : ''}">${dateInfo.formatted}</span>` : ''}
+              </div>
+            </div>
+            ${todo.description ? `
+              <div class="todo-body" style="padding-left: 28px;">
+                <p class="todo-description">${escapeHtml(todo.description)}</p>
+              </div>
+            ` : ''}
+            <div class="todo-actions" style="padding-left: 28px;">
+              <button class="btn small" onclick="toggleStatus('${todo.id}')">
+                ${todo.status === 'pending' ? 'START' : todo.status === 'in-progress' ? 'COMPLETE' : 'REOPEN'}
+              </button>
+              <button class="btn small" onclick="editTodo('${todo.id}')">EDIT</button>
+              <button class="btn small danger" onclick="deleteTodo('${todo.id}')">DELETE</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Close modal on overlay click
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) closeModal();
+    });
+
+    // Close modal on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Add some sample data if empty
+    if (todos.length === 0) {
+      todos = [
+        {
+          id: '1',
+          title: 'Build the impossible',
+          description: 'Create something that challenges the status quo. Break conventions. Make it brutal.',
+          category: 'work',
+          priority: 'high',
+          status: 'in-progress',
+          dueDate: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: '2',
+          title: 'Learn brutalist design',
+          description: 'Study the raw, honest aesthetic of brutalism. No frills. No pretense. Just function.',
+          category: 'learning',
+          priority: 'medium',
+          status: 'pending',
+          dueDate: new Date(Date.now() + 86400000 * 7).toISOString().split('T')[0],
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: '3',
+          title: 'Morning workout',
+          description: 'Push your limits. No excuses.',
+          category: 'health',
+          priority: 'high',
+          status: 'done',
+          dueDate: new Date().toISOString().split('T')[0],
+          createdAt: new Date().toISOString()
+        }
+      ];
+      save();
+      render();
+    }
+  </script>
+</body>
+</html>
