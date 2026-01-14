@@ -1,0 +1,35 @@
+[
+  {
+    "id": "task-1768389933013-ps5s6g9qy",
+    "title": "Add drag and drop reordering",
+    "description": "Allow users to reorder tasks by dragging them",
+    "type": "feature",
+    "priority": 2,
+    "dependencies": [],
+    "status": "ready",
+    "createdAt": 1768389933013
+  },
+  {
+    "id": "task-1768389943879-vsjruhkr5",
+    "title": "Add dark mode toggle",
+    "description": "Add a button to switch between light and dark themes",
+    "type": "feature",
+    "priority": 1,
+    "dependencies": [],
+    "status": "completed",
+    "createdAt": 1768389943879,
+    "claimedBy": "claude-code",
+    "result": "Added dark mode toggle with CSS custom properties",
+    "completedAt": 1768390001059
+  },
+  {
+    "id": "task-1768389946637-9svfkzvsj",
+    "title": "Write unit tests",
+    "description": "Add tests for task CRUD operations",
+    "type": "test",
+    "priority": 3,
+    "dependencies": [],
+    "status": "ready",
+    "createdAt": 1768389946637
+  }
+]

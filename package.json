@@ -5,7 +5,8 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "constellation": "./dist/cli/commands.js"
+    "constellation": "./dist/cli/claude-code.js",
+    "constellation-daemon": "./dist/cli/commands.js"
   },
   "scripts": {
     "build": "tsc",

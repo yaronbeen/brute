@@ -115,22 +115,89 @@ Real-time monitoring UI:
 - Shows tasks, workers, events, memories
 - Handles human approval requests
 
-## Usage
+## Usage with Claude Code
+
+Constellation is designed to work as a task orchestration layer for Claude Code. You (Claude Code) are the executor - Constellation tracks tasks and memory.
+
+### Workflow
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    CONSTELLATION CLI                     │
+│                                                         │
+│  1. constellation add "task"  ──► Creates task          │
+│  2. constellation ready       ──► Shows ready tasks     │
+│  3. constellation claim <id>  ──► Claims for execution  │
+│  4. [Claude Code executes]    ──► You do the work       │
+│  5. constellation complete    ──► Marks done            │
+│  6. constellation memory add  ──► Store learnings       │
+└─────────────────────────────────────────────────────────┘
+```
 
 ### CLI Commands
 
 ```bash
-# Run Constellation on current directory
-npx constellation run
+# Initialize in current project
+npx constellation init
 
-# Run with specific path and worker count
-npx constellation run ./my-project 4
+# TASK MANAGEMENT
+npx constellation add "Implement feature X" --type feature --priority 1
+npx constellation add "Fix bug Y" --type bug --desc "Detailed description"
+npx constellation add "Write tests" --deps task-123,task-456  # Dependencies
 
-# Plan tasks for a goal (without executing)
-npx constellation plan "Add user authentication"
+npx constellation tasks        # List all tasks
+npx constellation ready        # Show tasks ready for execution
+npx constellation claim <id>   # Claim a task (shows context + related memories)
+npx constellation complete <id> --result "What was done"
+npx constellation fail <id> --reason "Why it failed"
 
-# Show status
-npx constellation status
+# MEMORY (persists learnings across sessions)
+npx constellation memory add "Always use TypeScript strict mode" --type decision
+npx constellation memory add "API returns 500 on null input" --type failure
+npx constellation memory list
+npx constellation memory search "typescript"
+
+# STATUS
+npx constellation stats        # Project statistics
+npx constellation dashboard    # Start web dashboard
+```
+
+### Example Session
+
+```bash
+# 1. Start a new project
+npx constellation init
+
+# 2. Add tasks for a feature
+npx constellation add "Design database schema" --type feature --priority 1
+npx constellation add "Create API endpoints" --type feature --priority 2 --deps task-xxx
+npx constellation add "Build frontend forms" --type feature --priority 3 --deps task-yyy
+
+# 3. Work on highest priority ready task
+npx constellation ready
+npx constellation claim task-xxx
+
+# 4. [You execute the task using your tools]
+# ... write code, run tests, etc ...
+
+# 5. Mark complete and record learnings
+npx constellation complete task-xxx --result "Created users table with id, email, password_hash"
+npx constellation memory add "Use bcrypt for password hashing" --type decision --tags security,auth
+
+# 6. Continue with next task
+npx constellation ready
+```
+
+### Daemon Mode (Optional)
+
+For real-time dashboard without Claude Code executing:
+
+```bash
+# Start dashboard only (no workers)
+npx constellation dashboard
+
+# Or run with API-based workers (requires ANTHROPIC_API_KEY)
+npx constellation-daemon run ./my-project 4
 ```
 
 ### Programmatic Usage
